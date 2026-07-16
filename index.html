@@ -1,0 +1,795 @@
+ <!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SMPIT · Tarbiyatul Khoir</title>
+    <style>
+        /* ─── RESET ─── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Planet 🪐 di background */
+        .planet-bg {
+            position: fixed;
+            top: -50px;
+            right: -50px;
+            font-size: 20rem;
+            opacity: 0.04;
+            pointer-events: none;
+            transform: rotate(15deg);
+            z-index: 0;
+            animation: floatPlanet 20s ease-in-out infinite alternate;
+        }
+        @keyframes floatPlanet {
+            0% { transform: rotate(10deg) scale(1); }
+            100% { transform: rotate(25deg) scale(1.1); }
+        }
+
+        /* bintang kecil */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .stars span {
+            position: absolute;
+            background: #2c3e50;
+            width: 2px;
+            height: 2px;
+            border-radius: 50%;
+            opacity: 0.08;
+            animation: twinkle 4s infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.04; }
+            100% { opacity: 0.15; }
+        }
+
+        /* ─── KARTU UTAMA ─── */
+        .card {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 32px 28px 38px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: 0.3s;
+            animation: popIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.92) translateY(20px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        /* ─── LOGIN ─── */
+        #login-box {
+            text-align: center;
+        }
+        #login-box .logo {
+            font-size: 3.2rem;
+            margin-bottom: 6px;
+        }
+        #login-box h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a2634;
+            letter-spacing: 0.5px;
+        }
+        #login-box .sub {
+            color: #6b7a8a;
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #eef2f7;
+            padding-bottom: 12px;
+        }
+        .input-group {
+            max-width: 300px;
+            margin: 14px auto;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #2c3e50;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 60px;
+            background: #ffffff;
+            color: #1a2634;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+        .input-group input:focus {
+            border-color: #5b7a9a;
+            box-shadow: 0 0 0 4px rgba(91, 122, 154, 0.08);
+        }
+        .btn-primary {
+            background: #1a2634;
+            border: none;
+            color: #fff;
+            padding: 14px 48px;
+            border-radius: 60px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+            letter-spacing: 0.5px;
+        }
+        .btn-primary:hover {
+            background: #2c3e50;
+            transform: scale(1.02);
+            box-shadow: 0 8px 30px rgba(26, 38, 52, 0.12);
+        }
+        #login-error {
+            color: #c0392b;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            min-height: 24px;
+        }
+
+        /* ─── MAIN CONTENT (setelah login) ─── */
+        #main-content {
+            display: none;
+            animation: fadeIn 0.6s ease;
+        }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .page.active {
+            display: block;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1a2634;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .page-title .planet {
+            font-size: 2rem;
+            vertical-align: middle;
+        }
+
+        .welcome-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1a2634;
+            text-align: center;
+            margin: 8px 0 12px;
+        }
+        .welcome-text span {
+            color: #2c7a5a;
+        }
+        .motivation {
+            background: #f0f4f9;
+            border-radius: 24px;
+            padding: 18px 20px;
+            margin: 16px 0;
+            border-left: 5px solid #5b7a9a;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: #1e2b38;
+        }
+        .pantun-box {
+            background: #f8fafc;
+            border-radius: 24px;
+            padding: 18px 20px;
+            margin: 16px 0;
+            font-style: italic;
+            border: 1px dashed #bcccd9;
+            color: #2c3e50;
+            text-align: center;
+            line-height: 1.9;
+        }
+        .pantun-box em {
+            color: #2c7a5a;
+            font-style: normal;
+            font-weight: 600;
+        }
+
+        /* ─── QUIZ (unlimited) ─── */
+        .quiz-area {
+            margin: 20px 0 10px;
+            padding: 18px;
+            background: #f8fafc;
+            border-radius: 28px;
+            border: 1px solid #e2e8f0;
+        }
+        .quiz-question {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #1a2634;
+            margin-bottom: 12px;
+        }
+        .quiz-input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: center;
+        }
+        .quiz-input-group input {
+            flex: 2;
+            min-width: 200px;
+            padding: 12px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 60px;
+            background: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+        .quiz-input-group input:focus {
+            border-color: #5b7a9a;
+            box-shadow: 0 0 0 4px rgba(91, 122, 154, 0.06);
+        }
+        .quiz-input-group button {
+            background: #2c7a5a;
+            border: none;
+            color: #fff;
+            padding: 12px 30px;
+            border-radius: 60px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+        .quiz-input-group button:hover {
+            background: #1e5f44;
+            transform: scale(1.02);
+        }
+        .quiz-feedback {
+            margin-top: 14px;
+            padding: 14px 18px;
+            border-radius: 20px;
+            font-weight: 500;
+            display: none;
+        }
+        .quiz-feedback.correct {
+            display: block;
+            background: #e0f2e6;
+            color: #1a5a3a;
+            border-left: 5px solid #2c7a5a;
+        }
+        .quiz-feedback.wrong {
+            display: block;
+            background: #fde8e8;
+            color: #a93226;
+            border-left: 5px solid #c0392b;
+        }
+        .quiz-counter {
+            text-align: right;
+            font-size: 0.8rem;
+            color: #7a8a9a;
+            margin-top: 6px;
+            opacity: 0.6;
+        }
+
+        /* ─── NAVIGASI ─── */
+        .nav-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 28px;
+        }
+        .nav-btn {
+            background: #eef2f7;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 60px;
+            font-weight: 600;
+            color: #1a2634;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+        }
+        .nav-btn:hover {
+            background: #d5dee8;
+            transform: translateY(-2px);
+        }
+        .nav-btn.primary {
+            background: #1a2634;
+            color: #fff;
+        }
+        .nav-btn.primary:hover {
+            background: #2c3e50;
+        }
+
+        /* ─── FOOTER ─── */
+        .footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 0.75rem;
+            color: rgba(26, 38, 52, 0.2);
+            letter-spacing: 2px;
+            border-top: 1px solid rgba(0, 0, 0, 0.03);
+            padding-top: 18px;
+        }
+        .footer span {
+            color: rgba(26, 38, 52, 0.25);
+            font-weight: 600;
+        }
+
+        /* ─── RESPONSIF ─── */
+        @media (max-width: 600px) {
+            .card {
+                padding: 24px 16px 30px;
+                border-radius: 32px;
+            }
+            .page-title {
+                font-size: 1.5rem;
+            }
+            .welcome-text {
+                font-size: 1.1rem;
+            }
+            .quiz-question {
+                font-size: 1rem;
+            }
+            .quiz-input-group input {
+                min-width: 150px;
+            }
+            .nav-btn {
+                padding: 10px 20px;
+                font-size: 0.85rem;
+            }
+            .planet-bg {
+                font-size: 12rem;
+                right: -30px;
+            }
+            #login-box h1 {
+                font-size: 1.6rem;
+            }
+        }
+        @media (max-width: 400px) {
+            .quiz-input-group {
+                flex-direction: column;
+            }
+            .quiz-input-group input {
+                width: 100%;
+            }
+            .quiz-input-group button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Planet 🪐 latar -->
+    <div class="planet-bg">🪐</div>
+    <!-- Bintang kecil -->
+    <div class="stars" id="starsContainer"></div>
+
+    <!-- KARTU UTAMA -->
+    <div class="card" id="mainCard">
+
+        <!-- ===== LOGIN ===== -->
+        <div id="login-box">
+            <div class="logo">🪐</div>
+            <h1>SMP Tsanawiyah Tarbiyatul Khoir</h1>
+            <div class="sub">Kelas VII · Silakan masuk</div>
+            <div class="input-group">
+                <label>👤 Username</label>
+                <input type="text" id="username" placeholder="Masukkan username" />
+            </div>
+            <div class="input-group">
+                <label>🔑 Password</label>
+                <input type="password" id="password" placeholder="Masukkan password" />
+            </div>
+            <button class="btn-primary" id="loginBtn">🚀 Masuk</button>
+            <div id="login-error"></div>
+        </div>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <div id="main-content">
+
+            <!-- HALAMAN 1: Sambutan + Pantun -->
+            <div class="page active" id="page-1">
+                <div class="page-title">
+                    <span class="planet">🪐</span> Selamat Datang!
+                </div>
+                <div class="welcome-text">
+                    🌿 <span>SMP Tsanawiyah Tarbiyatul Khoir</span> 🌿
+                </div>
+                <div class="motivation">
+                    <strong>Semangat belajar, siswa-siswi kelas VII!</strong><br>
+                    Setiap hari adalah kesempatan baru untuk tumbuh, bertanya, dan menemukan hal-hal luar biasa. Jangan pernah takut salah, karena dari kesalahan kita belajar menjadi lebih baik. <br>✨ <em>“Ilmu itu cahaya, dan cahaya itu milik mereka yang terus mencari.”</em>
+                </div>
+                <div class="pantun-box">
+                    <em>🌾 Pantun Belajar Mengajar 🌾</em><br>
+                    Pergi ke sawah membawa cangkul,<br>
+                    pulangnya membawa padi.<br>
+                    Belajar dengan sungguh-sungguh,<br>
+                    guru pun hati jadi damai.<br><br>
+                    <em>🌾</em><br>
+                    Burung merpati terbang tinggi,<br>
+                    hinggap di ranting pohon jati.<br>
+                    Ilmu yang tinggi takkan pergi,<br>
+                    jika kita selalu mengaji.
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="nav-btn primary" id="goToQuiz">➡ Quiz Pengetahuan</button>
+                </div>
+            </div>
+
+            <!-- HALAMAN 2: Quiz Unlimited -->
+            <div class="page" id="page-2">
+                <div class="page-title">
+                    <span class="planet">🪐</span> Quiz Siswa
+                </div>
+                <div class="quiz-area">
+                    <div class="quiz-question" id="questionDisplay">Klik "Mulai Quiz" untuk memulai.</div>
+                    <div class="quiz-input-group">
+                        <input type="text" id="quizAnswer" placeholder="Tulis jawabanmu..." />
+                        <button id="quizSubmitBtn">✅ Jawab</button>
+                        <button id="quizNextBtn" style="background:#5b7a9a; display:none;">➡ Soal Berikutnya</button>
+                    </div>
+                    <div class="quiz-feedback" id="quizFeedback"></div>
+                    <div class="quiz-counter" id="quizCounter">Soal ke-0</div>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="nav-btn" id="goBackHome">⬅ Kembali ke Sambutan</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <span>SMPIT GACOR - stzzyy</span>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. BINTANG DI BACKGROUND (dibuat otomatis)
+        // ============================================================
+        (function createStars() {
+            const container = document.getElementById('starsContainer');
+            for (let i = 0; i < 35; i++) {
+                const star = document.createElement('span');
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = (Math.random() * 5) + 's';
+                star.style.animationDuration = (Math.random() * 4 + 3) + 's';
+                container.appendChild(star);
+            }
+        })();
+
+        // ============================================================
+        // 2. LOGIN
+        // ============================================================
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginError = document.getElementById('login-error');
+        const loginBox = document.getElementById('login-box');
+        const mainContent = document.getElementById('main-content');
+
+        function handleLogin() {
+            const user = usernameInput.value.trim();
+            const pass = passwordInput.value.trim();
+            if (user === 'SMIT' && pass === '1') {
+                loginError.textContent = '';
+                loginBox.style.display = 'none';
+                mainContent.style.display = 'block';
+                showPage(1);
+                // Reset quiz saat login
+                resetQuiz();
+            } else {
+                loginError.textContent = '❌ Username atau password salah. Coba lagi!';
+                loginBtn.style.transform = 'scale(0.95)';
+                setTimeout(() => loginBtn.style.transform = '', 200);
+            }
+        }
+
+        loginBtn.addEventListener('click', handleLogin);
+        usernameInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleLogin(); });
+        passwordInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleLogin(); });
+
+        // ============================================================
+        // 3. NAVIGASI HALAMAN
+        // ============================================================
+        const page1 = document.getElementById('page-1');
+        const page2 = document.getElementById('page-2');
+        const goToQuiz = document.getElementById('goToQuiz');
+        const goBackHome = document.getElementById('goBackHome');
+
+        function showPage(num) {
+            if (num === 1) {
+                page1.classList.add('active');
+                page2.classList.remove('active');
+            } else {
+                page2.classList.add('active');
+                page1.classList.remove('active');
+                // reset quiz jika pindah ke quiz
+                resetQuiz();
+            }
+        }
+
+        goToQuiz.addEventListener('click', () => {
+            showPage(2);
+            // Inisialisasi quiz pertama kali
+            if (quizData.length === 0) initQuiz();
+            displayQuestion();
+        });
+        goBackHome.addEventListener('click', () => showPage(1));
+
+        // ============================================================
+        // 4. QUIZ UNLIMITED (Bank soal dinamis)
+        // ============================================================
+        let quizData = [];
+        let currentIndex = 0;
+        let totalAnswered = 0;
+
+        // Bank soal dasar (bisa ditambah tanpa batas)
+        const baseQuestions = [
+            { question: 'Apa ibu kota Indonesia?', answer: 'jakarta' },
+            { question: 'Berapa hasil 8 × 7?', answer: '56' },
+            { question: 'Siapa penemu lampu pijar?', answer: 'thomas edison' },
+            { question: 'Planet terbesar di tata surya?', answer: 'jupiter' },
+            { question: 'Apa nama presiden pertama Indonesia?', answer: 'soekarno' },
+            { question: 'Berapa jumlah provinsi di Indonesia saat ini?', answer: '38' },
+            { question: 'Apa lambang sila ke-5 Pancasila?', answer: 'padi dan kapas' },
+            { question: 'Siapa penulis novel "Laskar Pelangi"?', answer: 'andrea hirata' },
+            { question: 'Apa nama gunung tertinggi di dunia?', answer: 'everest' },
+            { question: 'Berapa jumlah hari dalam 1 tahun kabisat?', answer: '366' },
+        ];
+
+        // Kita tambahkan pertanyaan acak setiap kali diakses (unlimited)
+        function initQuiz() {
+            // Ambil dari base + tambahkan pertanyaan baru dari template
+            quizData = [];
+            // Masukkan base questions
+            baseQuestions.forEach(q => quizData.push({ ...q }));
+
+            // Tambahkan pertanyaan tambahan (tanpa batas) — kita bisa generate dari template
+            const extraTemplates = [
+                { q: 'Apa nama samudra terluas?', a: 'pasifik' },
+                { q: 'Berapa jumlah planet dalam tata surya?', a: '8' },
+                { q: 'Siapa tokoh proklamasi Indonesia?', a: 'soekarno dan hatta' },
+                { q: 'Apa bahasa resmi negara Jepang?', a: 'jepang' },
+                { q: 'Berapa hasil 12 × 12?', a: '144' },
+                { q: 'Apa nama ibu kota Inggris?', a: 'london' },
+                { q: 'Siapa penemu telepon?', a: 'alexander graham bell' },
+                { q: 'Planet apa yang dikenal sebagai "bintang kejora"?', a: 'venus' },
+                { q: 'Apa nama presiden ke-3 Indonesia?', a: 'habibie' },
+                { q: 'Berapa jumlah provinsi di Pulau Jawa?', a: '6' },
+            ];
+            extraTemplates.forEach(t => {
+                // cek duplikat (sederhana)
+                if (!quizData.some(q => q.question === t.q)) {
+                    quizData.push({ question: t.q, answer: t.a });
+                }
+            });
+
+            // Jika masih kurang, kita bisa generate pertanyaan matematika sederhana
+            for (let i = 0; i < 5; i++) {
+                const a = Math.floor(Math.random() * 20) + 1;
+                const b = Math.floor(Math.random() * 20) + 1;
+                const qText = `Berapa hasil ${a} + ${b}?`;
+                if (!quizData.some(q => q.question === qText)) {
+                    quizData.push({ question: qText, answer: String(a + b) });
+                }
+            }
+
+            // Acak urutan
+            shuffleArray(quizData);
+            currentIndex = 0;
+            totalAnswered = 0;
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+
+        function resetQuiz() {
+            // reset tampilan
+            document.getElementById('questionDisplay').textContent = 'Klik "Mulai Quiz" untuk memulai.';
+            document.getElementById('quizAnswer').value = '';
+            document.getElementById('quizFeedback').className = 'quiz-feedback';
+            document.getElementById('quizFeedback').style.display = 'none';
+            document.getElementById('quizSubmitBtn').style.display = 'inline-block';
+            document.getElementById('quizNextBtn').style.display = 'none';
+            document.getElementById('quizCounter').textContent = 'Soal ke-0';
+            // reset data
+            quizData = [];
+            currentIndex = 0;
+            totalAnswered = 0;
+        }
+
+        function displayQuestion() {
+            if (quizData.length === 0) {
+                // Jika belum inisialisasi, panggil init
+                initQuiz();
+            }
+            if (currentIndex >= quizData.length) {
+                // Semua soal sudah dijawab, tambahkan soal baru agar unlimited
+                // Tambahkan 5 soal baru dari generator
+                for (let i = 0; i < 5; i++) {
+                    const a = Math.floor(Math.random() * 25) + 1;
+                    const b = Math.floor(Math.random() * 25) + 1;
+                    quizData.push({
+                        question: `Berapa hasil ${a} × ${b}?`,
+                        answer: String(a * b)
+                    });
+                }
+                // juga tambahkan soal acak dari template
+                const extra = [
+                    { q: 'Apa nama ibu kota Australia?', a: 'canberra' },
+                    { q: 'Berapa hasil 15 + 27?', a: '42' },
+                    { q: 'Siapa penulis Harry Potter?', a: 'j k rowling' },
+                ];
+                extra.forEach(t => {
+                    if (!quizData.some(q => q.question === t.q)) {
+                        quizData.push({ question: t.q, answer: t.a });
+                    }
+                });
+                // acak ulang
+                shuffleArray(quizData);
+                currentIndex = 0;
+            }
+
+            const q = quizData[currentIndex];
+            document.getElementById('questionDisplay').textContent = `📖 ${q.question}`;
+            document.getElementById('quizAnswer').value = '';
+            document.getElementById('quizFeedback').className = 'quiz-feedback';
+            document.getElementById('quizFeedback').style.display = 'none';
+            document.getElementById('quizSubmitBtn').style.display = 'inline-block';
+            document.getElementById('quizNextBtn').style.display = 'none';
+            document.getElementById('quizCounter').textContent = `Soal ke-${totalAnswered + 1} (total ${quizData.length} soal)`;
+        }
+
+        // Event: jawab soal
+        document.getElementById('quizSubmitBtn').addEventListener('click', function() {
+            const input = document.getElementById('quizAnswer');
+            const feedback = document.getElementById('quizFeedback');
+            const questionObj = quizData[currentIndex];
+            if (!questionObj) return;
+
+            const userAnswer = input.value.trim().toLowerCase();
+            const correct = questionObj.answer.toLowerCase();
+
+            if (userAnswer === '') {
+                feedback.textContent = '✏️ Tulis jawabanmu dulu, ya!';
+                feedback.className = 'quiz-feedback wrong';
+                feedback.style.display = 'block';
+                return;
+            }
+
+            // Cek jawaban (bisa menerima beberapa variasi)
+            const isCorrect = userAnswer === correct ||
+                userAnswer.includes(correct) ||
+                correct.includes(userAnswer);
+
+            if (isCorrect) {
+                feedback.textContent = '✅ Jawaban benar! Hebat sekali! 🎉';
+                feedback.className = 'quiz-feedback correct';
+                feedback.style.display = 'block';
+                totalAnswered++;
+                // Sembunyikan tombol jawab, tampilkan tombol "soal berikutnya"
+                this.style.display = 'none';
+                document.getElementById('quizNextBtn').style.display = 'inline-block';
+                // Simpan progres
+                currentIndex++;
+            } else {
+                feedback.textContent = `❌ Jawaban salah. Coba lagi, yuk! (petunjuk: ${questionObj.answer.substring(0, 2)}...)`;
+                feedback.className = 'quiz-feedback wrong';
+                feedback.style.display = 'block';
+                // Tidak naik index, tetap di soal yang sama
+            }
+        });
+
+        // Event: soal berikutnya
+        document.getElementById('quizNextBtn').addEventListener('click', function() {
+            displayQuestion();
+        });
+
+        // Event: enter di input jawaban
+        document.getElementById('quizAnswer').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('quizSubmitBtn').click();
+            }
+        });
+
+        // ============================================================
+        // 5. KEAMANAN ANTI-INSPECT & DEFACE
+        // ============================================================
+        // Blokir klik kanan
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        // Blokir kombinasi dev tools
+        document.addEventListener('keydown', (e) => {
+            if (
+                e.key === 'F12' ||
+                (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+                (e.ctrlKey && e.key === 'U') ||
+                (e.metaKey && e.altKey && e.key === 'I') ||
+                (e.ctrlKey && e.shiftKey && e.key === 'K') // Firefox
+            ) {
+                e.preventDefault();
+                alert('⛔ Akses ditolak. Halaman ini dilindungi.');
+            }
+        });
+
+        // Blokir drag
+        document.addEventListener('dragstart', (e) => e.preventDefault());
+
+        // Deteksi dev tools via debugger (jika terbuka)
+        setInterval(() => {
+            const before = Date.now();
+            debugger;
+            const after = Date.now();
+            if (after - before > 100) {
+                alert('⛔ Terdeteksi alat inspeksi! Halaman diamankan.');
+                document.body.innerHTML = `
+                    <div style="display:flex; align-items:center; justify-content:center; height:100vh; background:#f5f7fa; color:#1a2634; font-family:monospace; flex-direction:column; gap:20px; text-align:center; padding:20px;">
+                        <h1 style="font-size:2.5rem;">⛔ ACCESS DENIED</h1>
+                        <p style="font-size:1.1rem; opacity:0.6;">SMPIT GACOR · Security Active</p>
+                    </div>
+                `;
+            }
+        }, 4000);
+
+        // ============================================================
+        // 6. INISIALISASI AWAL
+        // ============================================================
+        // Siapkan quiz, tapi belum ditampilkan sampai user ke halaman quiz
+        initQuiz();
+
+        console.log('🪐 SMPIT GACOR · Kelas VII siap!');
+    </script>
+
+</body>
+</html>
